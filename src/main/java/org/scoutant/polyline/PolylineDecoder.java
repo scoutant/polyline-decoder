@@ -30,6 +30,9 @@ public class PolylineDecoder {
         while (index < encoded.length()) {
             int b, shift = 0, result = 0;
             do {
+                if (index >= encoded.length()) {
+                    throw new IllegalArgumentException("Malformed polyline: unterminated latitude value");
+                }
                 b = encoded.charAt(index++) - 63;
                 result |= (b & 0x1f) << shift;
                 shift += 5;
@@ -37,9 +40,15 @@ public class PolylineDecoder {
             int dlat = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
             lat += dlat;
 
+            if (index >= encoded.length()) {
+                throw new IllegalArgumentException("Malformed polyline: missing longitude value");
+            }
             shift = 0;
             result = 0;
             do {
+                if (index >= encoded.length()) {
+                    throw new IllegalArgumentException("Malformed polyline: unterminated longitude value");
+                }
                 b = encoded.charAt(index++) - 63;
                 result |= (b & 0x1f) << shift;
                 shift += 5;
